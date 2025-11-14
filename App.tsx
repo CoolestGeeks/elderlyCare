@@ -20,7 +20,9 @@ function App() {
       {!elderlyData ? (
         <ElderlyForm onSubmit={handleFormSubmit} />
       ) : (
-        <Reminder data={elderlyData} onReset={handleReset} />
+        // FIX: Per coding guidelines, the API key must be sourced exclusively from `process.env.API_KEY`.
+        // The UI for handling a missing key has been removed, assuming the key is always available.
+        <Reminder data={elderlyData} onReset={handleReset} apiKey={process.env.API_KEY!} />
       )}
     </main>
   );

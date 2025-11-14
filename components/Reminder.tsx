@@ -1,15 +1,24 @@
 import React, { useState, useRef, useCallback } from 'react';
-import { GoogleGenAI, LiveSession, LiveServerMessage, Modality, Blob } from '@google/genai';
+// FIX: Removed `LiveSession` from import as it's not an exported member of '@google/genai'.
+import { GoogleGenAI, LiveServerMessage, Modality, Blob } from '@google/genai';
 import { MicrophoneIcon, StopIcon } from './icons';
 import { encode, decode, decodeAudioData } from '../utils/audio';
 import type { ElderlyData, Transcription } from '../types';
 
+// FIX: Added a local type definition for `LiveSession` to resolve the import error.
+// This type includes the methods used in this component.
+type LiveSession = {
+  close: () => void;
+  sendRealtimeInput: (input: { media: Blob }) => void;
+};
+
 interface ReminderProps {
   data: ElderlyData;
   onReset: () => void;
+  apiKey: string;
 }
 
-const Reminder: React.FC<ReminderProps> = ({ data, onReset }) => {
+const Reminder: React.FC<ReminderProps> = ({ data, onReset, apiKey }) => {
   type Status = 'idle' | 'connecting' | 'connected' | 'error' | 'closing';
   const [status, setStatus] = useState<Status>('idle');
   const [transcriptions, setTranscriptions] = useState<Transcription[]>([]);
@@ -79,7 +88,7 @@ const Reminder: React.FC<ReminderProps> = ({ data, onReset }) => {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaStreamRef.current = stream;
 
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
+      const ai = new GoogleGenAI({ apiKey: apiKey });
       
       const medicationsString = data.medications.map(med => 
         `${med.name} در ساعت(های) ${med.times.join(' و ')}`
